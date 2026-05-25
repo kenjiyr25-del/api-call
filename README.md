@@ -1,4 +1,4 @@
-# API-CALL
+# API-CALL BY Kenji
 
 Simple Laravel CRUD API project for students using Postman.
 
@@ -11,6 +11,7 @@ Simple Laravel CRUD API project for students using Postman.
 - Laravel Herd
 - Postman
 - SQLite or MySQL
+- VSCode or VSCodium
 
 ---
 
@@ -19,11 +20,11 @@ Simple Laravel CRUD API project for students using Postman.
 ## 1. Create Laravel Project
 
 ```bash
-composer create-project laravel/laravel api-call
+laravel new api-call
 ```
 
 ```bash
-cd api-call
+code .
 ```
 
 ---
@@ -71,12 +72,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class Student extends Model
 {
+    //JJJK: Protection
     protected $fillable = [
-        'name',
-        'email',
-        'course',
+    'name',
+    'email',
+    'course',
     ];
 }
+
 ```
 
 ---
@@ -98,6 +101,9 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
         Schema::create('students', function (Blueprint $table) {
@@ -109,6 +115,9 @@ return new class extends Migration
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
         Schema::dropIfExists('students');
@@ -142,34 +151,32 @@ use Illuminate\Http\Request;
 
 class StudentsController extends Controller
 {
-    // GET all students
+    //JJJK: get all students
     public function index()
     {
         return response()
             ->json(Student::all())
             ->setEncodingOptions(JSON_PRETTY_PRINT);
     }
-
-    // GET single student
+     //JJJK: GET student by ID
     public function show($id)
-    {
+    {   
         $student = Student::find($id);
 
-        if (!$student) {
+        if(!$student){
             return response()
-                ->json(['message' => 'Student not found'], 404)
-                ->setEncodingOptions(JSON_PRETTY_PRINT);
+            ->json(['message'=> 'JJJK: Student not found'], 404)
+            ->setEncodingOptions(JSON_PRETTY_PRINT);
         }
-
         return response()
             ->json($student)
             ->setEncodingOptions(JSON_PRETTY_PRINT);
     }
 
-    // POST create student
-    public function store(Request $request)
+    //JJJK: POST add new student
+    public function store (Request $request)
     {
-        $validated = $request->validate([
+        $validated = $request -> validate([
             'name' => 'required|string',
             'email' => 'required|email|unique:students,email',
             'course' => 'required|string',
@@ -182,20 +189,21 @@ class StudentsController extends Controller
             ->setEncodingOptions(JSON_PRETTY_PRINT);
     }
 
-    // PUT update student
-    public function update(Request $request, $id)
+
+    //JJJK: PUT full update
+    public function update(Request $request,$id)
     {
         $student = Student::find($id);
-
-        if (!$student) {
+        
+        if(!$student){
             return response()
-                ->json(['message' => 'Student not found'], 404)
+                ->json(['message'=> 'JJJK: Student not found'], 404)
                 ->setEncodingOptions(JSON_PRETTY_PRINT);
         }
 
-        $validated = $request->validate([
+        $validated = $request -> validate([
             'name' => 'required|string',
-            'email' => 'required|email|unique:students,email,' . $id,
+            'email' => 'required|email|unique:students,email,'.$id,
             'course' => 'required|string',
         ]);
 
@@ -206,18 +214,17 @@ class StudentsController extends Controller
             ->setEncodingOptions(JSON_PRETTY_PRINT);
     }
 
-    // PATCH update student
-    public function patch(Request $request, $id)
+    //JJJK: PATCH partial update
+    public function patch(Request $request,$id)
     {
-        $student = Student::find($id);
-
-        if (!$student) {
+         $student = Student::find($id);
+        
+        if(!$student){
             return response()
-                ->json(['message' => 'Student not found'], 404)
+               ->json(['message'=> 'JJJK: Student not found'], 404)
                 ->setEncodingOptions(JSON_PRETTY_PRINT);
         }
-
-        $validated = $request->validate([
+        $validated = $request -> validate([
             'name' => 'sometimes|string',
             'email' => 'sometimes|email|unique:students,email,' . $id,
             'course' => 'sometimes|string',
@@ -229,33 +236,30 @@ class StudentsController extends Controller
             ->json($student)
             ->setEncodingOptions(JSON_PRETTY_PRINT);
     }
-
-    // DELETE one student
+    //JJJK: DELETE student by ID
     public function destroy($id)
     {
         $student = Student::find($id);
-
-        if (!$student) {
+         if(!$student){
             return response()
-                ->json(['message' => 'Student not found'], 404)
+               ->json(['message'=> 'JJJK: Student not found'], 404)
                 ->setEncodingOptions(JSON_PRETTY_PRINT);
         }
-
         $student->delete();
 
         return response()
             ->json($student)
             ->setEncodingOptions(JSON_PRETTY_PRINT);
     }
-
-    // DELETE all students
+    //JJJK: DELETE all students
     public function destroyAll()
     {
-        Student::truncate();
+       Student::truncate();
 
         return response()->json([
-            'message' => 'All students deleted successfully!'
-        ]);
+                'message'=> 'JJJK: All students deleted successfully!'
+            ]);
+               
     }
 }
 ```
@@ -274,22 +278,23 @@ Paste:
 
 ```php
 <?php
-
 use App\Http\Controllers\StudentsController;
 use Illuminate\Support\Facades\Route;
-
+//get
 Route::get('/students', [StudentsController::class, 'index']);
-
 Route::get('/students/{id}', [StudentsController::class, 'show']);
 
+//post
 Route::post('/students', [StudentsController::class, 'store']);
 
+//put
 Route::put('/students/{id}', [StudentsController::class, 'update']);
 
+//patch
 Route::patch('/students/{id}', [StudentsController::class, 'patch']);
 
+//delete
 Route::delete('/students', [StudentsController::class, 'destroyAll']);
-
 Route::delete('/students/{id}', [StudentsController::class, 'destroy']);
 ```
 
@@ -359,13 +364,42 @@ POST
 
 Body → Raw → JSON
 
+1
 ```json
 {
-    "name": "Ken",
-    "email": "ken@example.com",
+    "name": "T1 Kenji",
+    "email": "t1kenjiyr15@gmail.com",
+    "course": "t1-BSIT"
+}
+```
+
+2
+```json
+{
+    "name": "T2 Kenji",
+    "email": "t2kenjiyr15@gmail.com",
+    "course": "t2-BSIT"
+}
+```
+
+3
+```json
+{
+    "name": "T3 Kenji",
+    "email": "t3kenjiyr15@gmail.com",
+    "course": "t3-BSIT"
+}
+```
+
+4
+```json
+{
+    "name": "Kenji",
+    "email": "kenjiyr15@gmail.com",
     "course": "BSIT"
 }
 ```
+
 
 ---
 
@@ -387,9 +421,9 @@ Body:
 
 ```json
 {
-    "name": "Ken Updated",
-    "email": "kenupdated@example.com",
-    "course": "BSCS"
+    "name":   "modified data",
+    "email":  "modifieddata@gmail.com",
+    "course": "modifieddata"
 }
 ```
 
@@ -406,14 +440,14 @@ PATCH
 URL:
 
 ```txt
-http://127.0.0.1:8000/api/students/1
+http://127.0.0.1:8000/api/students/2
 ```
 
 Body:
 
 ```json
 {
-    "course": "BSIT"
+    "course": "LN-BSIT"
 }
 ```
 
@@ -430,7 +464,7 @@ DELETE
 URL:
 
 ```txt
-http://127.0.0.1:8000/api/students/1
+http://127.0.0.1:8000/api/students/3
 ```
 
 ---
@@ -462,7 +496,7 @@ http://127.0.0.1:8000/api/students
 
 # Demo Video
 
-https://drive.google.com/file/d/1VeliwN8gMe5__rHsS1MAmFdXXWtLwXL1
+https://drive.google.com/file/d/1cbZwI2RIeem4dirY5iRqOx1Vy0UCSKMR
 
 ---
 
