@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Student extends Model
 {
-    // Columns that are allowed to be saved via POST or PUT
+    //JJJK: Protection
     protected $fillable = [
     'name',
     'email',

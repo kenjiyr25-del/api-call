@@ -7,21 +7,21 @@ use Illuminate\Http\Request;
 
 class StudentsController extends Controller
 {
-    //GET /api/students
+    //JJJK: get all students
     public function index()
     {
         return response()
             ->json(Student::all())
-            ->setEncodingOptions(JSON_PRETTY_PRINT); //maayos ang output /para syang br
+            ->setEncodingOptions(JSON_PRETTY_PRINT);
     }
-     //GET /api/students/(id)
+     //JJJK: GET student by ID
     public function show($id)
     {   
         $student = Student::find($id);
 
         if(!$student){
-              return response()
-            ->json(['message'=> 'Student not found'], 404)
+            return response()
+            ->json(['message'=> 'JJJK: Student not found'], 404)
             ->setEncodingOptions(JSON_PRETTY_PRINT);
         }
         return response()
@@ -29,7 +29,7 @@ class StudentsController extends Controller
             ->setEncodingOptions(JSON_PRETTY_PRINT);
     }
 
-    //POST/api/student (single)
+    //JJJK: POST add new student
     public function store (Request $request)
     {
         $validated = $request -> validate([
@@ -46,16 +46,17 @@ class StudentsController extends Controller
     }
 
 
-    //PUT /api/students/(id) - full replace (all fields required)
+    //JJJK: PUT full update
     public function update(Request $request,$id)
     {
-         $student = Student::find($id);
+        $student = Student::find($id);
         
         if(!$student){
             return response()
-               ->json(['message'=> 'Student not found'], 404)
+                ->json(['message'=> 'JJJK: Student not found'], 404)
                 ->setEncodingOptions(JSON_PRETTY_PRINT);
         }
+
         $validated = $request -> validate([
             'name' => 'required|string',
             'email' => 'required|email|unique:students,email,'.$id,
@@ -69,18 +70,18 @@ class StudentsController extends Controller
             ->setEncodingOptions(JSON_PRETTY_PRINT);
     }
 
-    //Patch /api/student/(id) - partial update
+    //JJJK: PATCH partial update
     public function patch(Request $request,$id)
     {
          $student = Student::find($id);
         
         if(!$student){
             return response()
-               ->json(['message'=> 'Student not found'], 404)
+               ->json(['message'=> 'JJJK: Student not found'], 404)
                 ->setEncodingOptions(JSON_PRETTY_PRINT);
         }
         $validated = $request -> validate([
-            'name' => 'sometimesstring',
+            'name' => 'sometimes|string',
             'email' => 'sometimes|email|unique:students,email,' . $id,
             'course' => 'sometimes|string',
         ]);
@@ -91,13 +92,13 @@ class StudentsController extends Controller
             ->json($student)
             ->setEncodingOptions(JSON_PRETTY_PRINT);
     }
-    //DELETE /api/students/(id)
+    //JJJK: DELETE student by ID
     public function destroy($id)
     {
         $student = Student::find($id);
          if(!$student){
             return response()
-               ->json(['message'=> 'Student not found'], 404)
+               ->json(['message'=> 'JJJK: Student not found'], 404)
                 ->setEncodingOptions(JSON_PRETTY_PRINT);
         }
         $student->delete();
@@ -106,13 +107,13 @@ class StudentsController extends Controller
             ->json($student)
             ->setEncodingOptions(JSON_PRETTY_PRINT);
     }
-    //DELETE /api/students
+    //JJJK: DELETE all students
     public function destroyAll()
     {
        Student::truncate();
 
         return response()->json([
-                'message'=> 'all students deleted successfully!'
+                'message'=> 'JJJK: All students deleted successfully!'
             ]);
                
     }
