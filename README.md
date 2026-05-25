@@ -1,58 +1,471 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# API-CALL
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Simple Laravel CRUD API project for students using Postman.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+# Requirements
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- PHP
+- Composer
+- Laravel Herd
+- Postman
+- SQLite or MySQL
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+# Setup
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## 1. Create Laravel Project
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer create-project laravel/laravel api-call
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+```bash
+cd api-call
+```
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## 2. Install API
 
-## Code of Conduct
+```bash
+php artisan install:api
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## 3. Configure Database
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Example for SQLite:
 
-## License
+Create:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```txt
+database/database.sqlite
+```
+
+Update `.env`
+
+```env
+DB_CONNECTION=sqlite
+```
+
+---
+
+## 4. Create Model
+
+```bash
+php artisan make:model Student
+```
+
+Replace `app/Models/Student.php`
+
+```php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Student extends Model
+{
+    protected $fillable = [
+        'name',
+        'email',
+        'course',
+    ];
+}
+```
+
+---
+
+## 5. Create Migration
+
+```bash
+php artisan make:migration create_students_table
+```
+
+Replace migration code:
+
+```php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('students', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('email')->unique();
+            $table->string('course');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('students');
+    }
+};
+```
+
+Run migration:
+
+```bash
+php artisan migrate
+```
+
+---
+
+## 6. Create Controller
+
+```bash
+php artisan make:controller StudentsController
+```
+
+Replace `app/Http/Controllers/StudentsController.php`
+
+```php
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Student;
+use Illuminate\Http\Request;
+
+class StudentsController extends Controller
+{
+    // GET all students
+    public function index()
+    {
+        return response()
+            ->json(Student::all())
+            ->setEncodingOptions(JSON_PRETTY_PRINT);
+    }
+
+    // GET single student
+    public function show($id)
+    {
+        $student = Student::find($id);
+
+        if (!$student) {
+            return response()
+                ->json(['message' => 'Student not found'], 404)
+                ->setEncodingOptions(JSON_PRETTY_PRINT);
+        }
+
+        return response()
+            ->json($student)
+            ->setEncodingOptions(JSON_PRETTY_PRINT);
+    }
+
+    // POST create student
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string',
+            'email' => 'required|email|unique:students,email',
+            'course' => 'required|string',
+        ]);
+
+        $student = Student::create($validated);
+
+        return response()
+            ->json($student)
+            ->setEncodingOptions(JSON_PRETTY_PRINT);
+    }
+
+    // PUT update student
+    public function update(Request $request, $id)
+    {
+        $student = Student::find($id);
+
+        if (!$student) {
+            return response()
+                ->json(['message' => 'Student not found'], 404)
+                ->setEncodingOptions(JSON_PRETTY_PRINT);
+        }
+
+        $validated = $request->validate([
+            'name' => 'required|string',
+            'email' => 'required|email|unique:students,email,' . $id,
+            'course' => 'required|string',
+        ]);
+
+        $student->update($validated);
+
+        return response()
+            ->json($student)
+            ->setEncodingOptions(JSON_PRETTY_PRINT);
+    }
+
+    // PATCH update student
+    public function patch(Request $request, $id)
+    {
+        $student = Student::find($id);
+
+        if (!$student) {
+            return response()
+                ->json(['message' => 'Student not found'], 404)
+                ->setEncodingOptions(JSON_PRETTY_PRINT);
+        }
+
+        $validated = $request->validate([
+            'name' => 'sometimes|string',
+            'email' => 'sometimes|email|unique:students,email,' . $id,
+            'course' => 'sometimes|string',
+        ]);
+
+        $student->update($validated);
+
+        return response()
+            ->json($student)
+            ->setEncodingOptions(JSON_PRETTY_PRINT);
+    }
+
+    // DELETE one student
+    public function destroy($id)
+    {
+        $student = Student::find($id);
+
+        if (!$student) {
+            return response()
+                ->json(['message' => 'Student not found'], 404)
+                ->setEncodingOptions(JSON_PRETTY_PRINT);
+        }
+
+        $student->delete();
+
+        return response()
+            ->json($student)
+            ->setEncodingOptions(JSON_PRETTY_PRINT);
+    }
+
+    // DELETE all students
+    public function destroyAll()
+    {
+        Student::truncate();
+
+        return response()->json([
+            'message' => 'All students deleted successfully!'
+        ]);
+    }
+}
+```
+
+---
+
+## 7. Add Routes
+
+Open:
+
+```txt
+routes/api.php
+```
+
+Paste:
+
+```php
+<?php
+
+use App\Http\Controllers\StudentsController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/students', [StudentsController::class, 'index']);
+
+Route::get('/students/{id}', [StudentsController::class, 'show']);
+
+Route::post('/students', [StudentsController::class, 'store']);
+
+Route::put('/students/{id}', [StudentsController::class, 'update']);
+
+Route::patch('/students/{id}', [StudentsController::class, 'patch']);
+
+Route::delete('/students', [StudentsController::class, 'destroyAll']);
+
+Route::delete('/students/{id}', [StudentsController::class, 'destroy']);
+```
+
+---
+
+# Run Project
+
+```bash
+php artisan serve
+```
+
+API URL:
+
+```txt
+http://127.0.0.1:8000/api/students
+```
+
+or
+
+```txt
+http://api-call.test/api/students
+```
+
+---
+
+# Postman Guide
+
+## GET All Students
+
+Method:
+
+```txt
+GET
+```
+
+URL:
+
+```txt
+http://127.0.0.1:8000/api/students
+```
+
+---
+
+## GET Student By ID
+
+Method:
+
+```txt
+GET
+```
+
+URL:
+
+```txt
+http://127.0.0.1:8000/api/students/1
+```
+
+---
+
+## INSERT Student
+
+Method:
+
+```txt
+POST
+```
+
+Body → Raw → JSON
+
+```json
+{
+    "name": "Ken",
+    "email": "ken@example.com",
+    "course": "BSIT"
+}
+```
+
+---
+
+## UPDATE Student
+
+Method:
+
+```txt
+PUT
+```
+
+URL:
+
+```txt
+http://127.0.0.1:8000/api/students/1
+```
+
+Body:
+
+```json
+{
+    "name": "Ken Updated",
+    "email": "kenupdated@example.com",
+    "course": "BSCS"
+}
+```
+
+---
+
+## PATCH Student
+
+Method:
+
+```txt
+PATCH
+```
+
+URL:
+
+```txt
+http://127.0.0.1:8000/api/students/1
+```
+
+Body:
+
+```json
+{
+    "course": "BSIT"
+}
+```
+
+---
+
+## DELETE Student
+
+Method:
+
+```txt
+DELETE
+```
+
+URL:
+
+```txt
+http://127.0.0.1:8000/api/students/1
+```
+
+---
+
+## DELETE All Students
+
+Method:
+
+```txt
+DELETE
+```
+
+URL:
+
+```txt
+http://127.0.0.1:8000/api/students
+```
+
+---
+
+# Notes
+
+- Always click `Send`
+- Save every request in Postman
+- Check database after testing
+- Make sure Laravel server is running
+
+---
+
+# Demo Video
+
+https://drive.google.com/file/d/1VeliwN8gMe5__rHsS1MAmFdXXWtLwXL1
+
+---
+
+# Author
+
+Kenjimor Celestino
